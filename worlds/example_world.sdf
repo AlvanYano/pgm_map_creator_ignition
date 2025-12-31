@@ -1,0 +1,284 @@
+<?xml version="1.0" ?>
+<!--
+  Contoh world SDF dengan PGM Map Creator Plugin
+  
+  Plugin akan scan area dari atas dan generate map PGM otomatis
+-->
+<sdf version="1.8">
+  <world name="pgm_map_world">
+    
+    <!-- ===== PGM MAP CREATOR PLUGIN ===== -->
+    <plugin
+      filename="libpgm_map_creator_plugin.so"
+      name="pgm_map_creator::PgmMapCreatorPlugin">
+      
+      <!-- Output directory untuk map files -->
+      <output_path>/home/alvanganteng/pgm_map_creator_ws/src/pgm_map_creator_ignition/output_map</output_path>
+      
+      <!-- Nama file output (akan jadi map.pgm dan map.yaml) -->
+      <map_name>my_map</map_name>
+      
+      <!-- Resolusi map dalam meter per pixel (0.05 = 5cm) -->
+      <resolution>0.05</resolution>
+      
+      <!-- Ketinggian scan (ray casting dari atas) -->
+      <scan_height>10.0</scan_height>
+      
+      <!-- Ukuran area scan (meter) - centered at (0,0) -->
+      <area_width>20.0</area_width>   <!-- X: -10m to +10m -->
+      <area_height>20.0</area_height> <!-- Y: -10m to +10m -->
+      
+      <!-- Range ketinggian obstacle yang dideteksi -->
+      <obstacle_height_min>0.1</obstacle_height_min>  <!-- Min 10cm -->
+      <obstacle_height_max>2.0</obstacle_height_max>  <!-- Max 2m -->
+      
+    </plugin>
+
+    <!-- ===== PHYSICS ===== -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- ===== SCENE ===== -->
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- ===== LIGHTING ===== -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- ===== GROUND PLANE ===== -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== WALLS (BORDER) ===== -->
+    <!-- Wall North -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 9.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>20 0.2 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>20 0.2 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall South -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -9.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>20 0.2 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>20 0.2 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall East -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>9.5 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.2 20 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.2 20 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall West -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-9.5 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.2 20 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.2 20 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== OBSTACLES ===== -->
+    
+    <!-- Box obstacle di tengah -->
+    <model name="obstacle_center">
+      <static>true</static>
+      <pose>0 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>2 2 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>2 2 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Cylinder obstacle -->
+    <model name="obstacle_cylinder">
+      <static>true</static>
+      <pose>5 3 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.5</radius>
+              <length>1.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.5</radius>
+              <length>1.5</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.2 0.8 0.2 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall obstacle -->
+    <model name="obstacle_wall">
+      <static>true</static>
+      <pose>-4 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 6 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 6 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.8 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- L-shaped obstacle -->
+    <model name="obstacle_l_part1">
+      <static>true</static>
+      <pose>4 -5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>3 0.3 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>3 0.3 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.2 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_l_part2">
+      <static>true</static>
+      <pose>5.35 -3.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 3 1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 3 1</size></box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.2 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

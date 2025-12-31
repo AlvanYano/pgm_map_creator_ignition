@@ -1,0 +1,141 @@
+<?xml version="1.0" ?>
+<!--
+  Contoh world SDF dengan STL Mesh
+  
+  CARA PAKAI:
+  1. Ganti path STL dengan path file STL Anda
+  2. Sesuaikan area_width dan area_height sesuai ukuran map
+  3. Jalankan: ign gazebo world_with_stl.sdf
+-->
+<sdf version="1.8">
+  <world name="stl_map_world">
+    
+    <!-- ===== PGM MAP CREATOR PLUGIN (STL Support) ===== -->
+    <plugin
+      filename="libpgm_map_creator_plugin.so"
+      name="pgm_map_creator::PgmMapCreatorPlugin">
+      
+      <!-- Output directory -->
+      <output_path>/home/alvanganteng/pgm_map_creator_ws/src/pgm_map_creator_ignition/output_map</output_path>
+      
+      <!-- Nama file output -->
+      <map_name>stl_map</map_name>
+      
+      <!-- Resolusi (0.05 = 5cm per pixel) -->
+      <resolution>0.05</resolution>
+      
+      <!-- Ketinggian scan - harus lebih tinggi dari mesh tertinggi -->
+      <scan_height>10.0</scan_height>
+      
+      <!-- ===== SESUAIKAN DENGAN UKURAN MAP STL ANDA ===== -->
+      <area_width>12.1</area_width>   <!-- X: -15m to +15m -->
+      <area_height>12.15</area_height> <!-- Y: -15m to +15m -->
+      
+      <!-- Range ketinggian obstacle -->
+      <!-- PENTING: Jika STL ada lantai, naikkan min agar lantai diabaikan -->
+      <obstacle_height_min>0.06</obstacle_height_min>  <!-- Abaikan objek < 10cm (lantai) -->
+      <obstacle_height_max>3.0</obstacle_height_max>   <!-- Deteksi sampai 3m -->
+      
+    </plugin>
+
+    <!-- Physics -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Scene -->
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.8 0.8 0.8 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- Lighting -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Ground Plane (opsional - bisa dihapus jika STL sudah ada lantai) -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== STL MESH MAP ===== -->
+    <!-- 
+      GANTI URI DENGAN PATH FILE STL ANDA!
+      
+      Format yang didukung:
+      - file:///absolute/path/to/file.stl
+      - model://model_name/meshes/file.stl
+      
+      Contoh:
+      - file:///home/user/maps/warehouse.stl
+      - file:///home/user/maps/building.STL
+    -->
+    <model name="stl_map">
+      <static>true</static>
+      
+      <!-- Posisi map - (0,0,0) berarti centered at origin -->
+      <pose>0 0 0 0 0 0</pose>
+      
+      <link name="link">
+        <!-- COLLISION - WAJIB untuk deteksi obstacle -->
+        <collision name="collision">
+          <geometry>
+            <mesh>
+              <!-- ===== GANTI PATH INI DENGAN FILE STL ANDA ===== -->
+              <uri>file:///home/alvanganteng/ros2_ws/src/my_robot_description/stl/map.STL</uri>
+              
+              <!-- Scale: gunakan jika STL dalam mm, ubah ke meter -->
+              <!-- Jika STL dalam meter, gunakan 1 1 1 -->
+              <!-- Jika STL dalam mm, gunakan 0.001 0.001 0.001 -->
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        
+        <!-- VISUAL - untuk tampilan di Gazebo -->
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <!-- Path sama dengan collision -->
+              <uri>file:///home/alvanganteng/ros2_ws/src/my_robot_description/stl/map.STL</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
